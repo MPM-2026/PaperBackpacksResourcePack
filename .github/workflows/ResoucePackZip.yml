@@ -1,20 +1,25 @@
-name: Resource Pack Creation
+name: Release on push
 
 on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
-  zip:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - name: Create Resource Pack
-        run: |
-          zip -r "$GITHUB_WORKSPACE/PaperBackpacksPack.zip" .
+        run: zip -r "$GITHUB_WORKSPACE/PaperBackpackPack.zip" . -x './.github/*' './.git/*'
 
-      - uses: actions/upload-artifact@v4
+      - name: Create Github Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: PaperBackpacksPack
-          path: PaperBackpacksPack.zip
+          tag_name: v${{ github.run_number }}
+          name: Release v${{ github.run_number }}
+          files: PaperBackpackPack.zip
+          generate_release_notes: false
